@@ -1,14 +1,24 @@
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const multer = require('multer');
 
-const uploadDir = path.join(__dirname, '..', 'uploads');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+// Use /tmp in serverless environments (Vercel filesystem outside /tmp is read-only)
+const uploadDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'eventease-uploads')
+  : path.join(__dirname, '..', 'uploads');
+
+const ensureUploadDir = () => {
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+  }
+};
+
+ensureUploadDir();
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
+    ensureUploadDir();
     cb(null, uploadDir);
   },
   filename: (req, file, cb) => {
@@ -53,4 +63,4 @@ const uploadToCloudinaryIfConfigured = async (localFilePath) => {
   return result.secure_url;
 };
 
-module.exports = { upload, uploadToCloudinaryIfConfigured };
+module.exports = { upload, uploadDir, uploadToCloudinaryIfConfigured };

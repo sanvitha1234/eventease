@@ -6,6 +6,10 @@ node_modules/
 .env.local
 .env.*.local
 
+# Platform link artifacts
+.vercel
+.netlify
+
 # Production builds
 dist/
 build/

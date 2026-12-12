@@ -1,75 +1,63 @@
 # EventEase – Smart Event Management & Booking System
 
-A full-stack MERN (MongoDB, Express.js, React.js, Node.js) event discovery, ticket booking, UPI Demo / Razorpay test-mode payment verification, digital QR PDF ticketing, and role-based dashboard platform.
+A full-stack MERN (MongoDB, Express.js, React.js, Node.js) platform for discovering live shows and events, booking multi-tier passes with showtime selection, verifying UPI Demo / Razorpay payments, generating printable QR PDF passes, and managing events through role-protected User & Admin dashboards.
 
-## Tech Stack
+## Key Features
 
-- **Frontend:** React.js (Vite), React Router DOM, Axios, Tailwind CSS, Lucide React, Framer Motion, Recharts, `qrcode.react`, `jspdf`, `html2canvas`
-- **Backend:** Node.js, Express.js, MongoDB + Mongoose, JWT (`jsonwebtoken`), `bcryptjs`, Multer (local `/uploads` + optional Cloudinary), Razorpay (optional test mode), Nodemailer (optional SMTP)
+- **Public Live Show Directory:** Hero spotlight deck, city quick-filters, 8 categories, live status tags (`Live Now`, `Fast Filling`, `Upcoming`), language & date filters, Grid/List view, and audience ratings/reviews.
+- **Multi-Step Booking & Payment Verification:** Server-side price calculation, idempotent booking creation, atomic seat inventory updates, clearly labelled **Demo UPI Payment Mode** (explicit simulated success/failure without collecting PINs), and optional **Razorpay Test Mode** HMAC-SHA256 verification.
+- **Digital QR Event Ticket:** Concert-style pass with booking ID, showtime, tier, QR code, and one-click PDF download.
+- **User Dashboard:** Overview with Next Upcoming Pass spotlight, My Bookings, Payment History, Wishlist, Notifications, and Profile/Password management.
+- **Admin Dashboard:** Recharts analytics (revenue trend, category breakdown, booking mix), full Live Shows CRUD & image upload, inline live-status toggle, Gate QR Ticket Check-In verifier, Broadcast Alerts, User & Booking management, CSV export, and Contact Message inbox.
 
-## Project Structure
+## Technology Stack
 
-```text
-eventease/
-  client/
-    src/
-      components/   # Navbar, Footer, EventCard, DigitalTicket, ProtectedRoute
-      context/      # AuthContext, ToastContext
-      layouts/      # PublicLayout, DashboardLayout
-      pages/        # Home, Explore, EventDetails, About, Contact, Login, Register, Booking/Payment/Confirmation, User & Admin Dashboards
-      services/     # Axios API client & formatters
-      App.jsx
-      main.jsx
-  server/
-    config/         # MongoDB connection
-    controllers/    # Auth, Events, Bookings, Payments, Users, Admin, Wishlist, Notifications, Contact
-    middleware/     # JWT protect, adminOnly, Multer upload, error handlers
-    models/         # User, Event, Booking, Payment, Wishlist, Notification, ContactMessage
-    routes/         # /api/auth, /api/events, /api/bookings, /api/payments, /api/users, /api/admin, /api/wishlist, /api/notifications, /api/contact
-    utils/          # JWT helper, notification helper, email helper, seedData.js
-    server.js
-    .env.example
+- **Frontend:** React.js (Vite), React Router DOM, Axios, Tailwind CSS, Framer Motion, Lucide React, Recharts, `qrcode.react`, `jspdf`, `html2canvas`
+- **Backend:** Node.js, Express.js, Mongoose, JWT (`jsonwebtoken`), `bcryptjs`, Multer, Cloudinary (optional), Razorpay (optional), Nodemailer (optional)
+- **Database:** MongoDB / MongoDB Atlas
+
+## Production Deployment Architecture
+
+| Layer | Platform | Root Directory |
+| :--- | :--- | :--- |
+| React Frontend | **Netlify** | `eventease/client` |
+| Express Backend | **Vercel** (Serverless) | `eventease/server` |
+| Cloud Database | **MongoDB Atlas** | Managed Cluster (`MONGO_URI`) |
+
+### 1. MongoDB Atlas Setup
+1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/products/platform/atlas-database).
+2. Create a database user and allow network access (`0.0.0.0/0` for serverless Vercel IPs).
+3. Copy your `mongodb+srv://...` connection string (`MONGO_URI`).
+
+### 2. Deploy Express Backend on Vercel
+1. Import `sanvitha1234/eventease` in [Vercel](https://vercel.com/).
+2. Set **Root Directory** to `eventease/server`.
+3. Vercel automatically uses `eventease/server/vercel.json` and `eventease/server/api/index.js`.
+4. Add Environment Variables in Vercel:
+   - `MONGO_URI` = your MongoDB Atlas URI
+   - `JWT_SECRET` = strong random secret string
+   - `JWT_EXPIRE` = `7d`
+   - `NODE_ENV` = `production`
+   - `CLIENT_URL` = `https://YOUR-NETLIFY-SITE.netlify.app` (update after Netlify deploy)
+   - `PAYMENT_MODE` = `demo`
+   - Optional: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+5. Deploy and copy your Vercel backend URL (e.g., `https://eventease-api.vercel.app`).
+
+### 3. Deploy React Frontend on Netlify
+1. Import `sanvitha1234/eventease` in [Netlify](https://www.netlify.com/).
+2. Set **Base directory** to `eventease/client`, **Build command** to `npm run build`, and **Publish directory** to `dist` (configured in `eventease/client/netlify.toml` and `public/_redirects`).
+3. Add Environment Variable in Netlify:
+   - `VITE_API_URL` = `https://YOUR-VERCEL-BACKEND-URL`
+4. Deploy and copy your Netlify URL, then set `CLIENT_URL` in Vercel to match it and redeploy Vercel.
+
+## Local Development
+
+```powershell
+# From workspace root
+npm run seed   # Seeds local MongoDB with demo accounts & 12 live shows
+npm run dev    # Runs backend (:5000) and frontend (:5173) concurrently
 ```
 
-## Setup & Execution Instructions
-
-### 1. Prerequisites
-- Node.js (v18+ recommended)
-- MongoDB running locally on `mongodb://127.0.0.1:27017/eventease` or a MongoDB Atlas connection string
-
-### 2. Backend Setup
-```bash
-cd eventease/server
-cp .env.example .env   # On Windows PowerShell: copy .env.example .env
-npm install
-```
-Update `server/.env` with your `MONGODB_URI` and a strong `JWT_SECRET` (optional: `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET` if testing Razorpay).
-
-Seed sample events, demo user, and admin account:
-```bash
-npm run seed
-```
-
-Start the backend API server:
-```bash
-npm run dev
-```
-The server runs on `http://localhost:5000`.
-
-### 3. Frontend Setup
-```bash
-cd eventease/client
-npm install
-npm run dev
-```
-The Vite React app runs on `http://localhost:5173` (and proxies `/api` and `/uploads` to `http://localhost:5000`).
-
-## Demo Accounts (Created by `npm run seed`)
-
-- **Admin Account:** `admin@eventease.com` / `Password@123`
-- **User Account:** `user@eventease.com` / `Password@123`
-
-## Payment System Notes
-
-- **Demo Payment Mode (Default):** Clearly labelled on the checkout screen. Never collects UPI PINs or banking passwords. Requires explicit backend verification (`Simulate Payment Success` or `Simulate Payment Failed`) before confirming a booking or generating a digital QR PDF ticket.
-- **Razorpay Test Mode (Optional):** Set `PAYMENT_MODE=razorpay`, `RAZORPAY_KEY_ID`, and `RAZORPAY_KEY_SECRET` in `server/.env` to enable server-side Razorpay order creation and HMAC-SHA256 payment signature verification.
+### Demo Accounts
+- **Admin:** `admin@eventease.com` / `Password@123`
+- **User:** `user@eventease.com` / `Password@123`

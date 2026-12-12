@@ -50,7 +50,7 @@ export default function LoginPage() {
       const msg =
         err.response?.data?.message ||
         (err.code === 'ERR_NETWORK'
-          ? 'Cannot reach EventEase server. Please make sure the backend server is running on port 5000.'
+          ? 'Cannot reach EventEase server. Please verify the backend API is running and accessible.'
           : 'Login failed. Please verify your credentials.');
       setError(msg);
     } finally {
