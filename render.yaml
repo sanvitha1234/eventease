@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: eventease-mern
+    runtime: node
+    plan: free
+    buildCommand: npm run install:all && npm run build
+    startCommand: node eventease/server/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_CLIENT
+        value: "true"
+      - key: PAYMENT_MODE
+        value: demo
+      - key: JWT_EXPIRE
+        value: 7d
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false

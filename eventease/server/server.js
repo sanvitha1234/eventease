@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
@@ -65,6 +66,18 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/contact', contactRoutes);
+
+// Serve built React frontend in single-service production deployments (e.g. Render)
+const clientDistPath = path.join(__dirname, '..', 'client', 'dist');
+if (
+  process.env.SERVE_CLIENT === 'true' ||
+  (process.env.NODE_ENV === 'production' && fs.existsSync(clientDistPath))
+) {
+  app.use(express.static(clientDistPath));
+  app.get(/^\/(?!api|uploads).*/, (req, res) => {
+    res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
 
 app.use(notFound);
 app.use(errorHandler);
