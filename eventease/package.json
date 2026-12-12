@@ -1,0 +1,15 @@
+{
+  "name": "eventease",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EventEase – Smart Event Management & Booking System (MERN)",
+  "scripts": {
+    "dev": "node dev-runner.js",
+    "start": "node dev-runner.js",
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "seed": "npm --prefix server run seed",
+    "build": "npm --prefix client run build",
+    "install:all": "npm --prefix server install && npm --prefix client install"
+  }
+}
